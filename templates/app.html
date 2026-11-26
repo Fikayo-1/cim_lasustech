@@ -1,0 +1,91 @@
+{% from "_partials.html" import head, mark, icons, ic, social_row %}
+<!doctype html>
+<html lang="en">
+<head>
+  {{ head("Dashboard · CIM Lasustech") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script>try { if (localStorage.getItem("cim-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+</head>
+<body>
+{{ icons() }}
+<aside class="dside" id="side">
+  <a class="brand" href="/">{{ mark(32) }}<span><b>CIM Lasustech</b><small>Dashboard</small></span></a>
+  <div class="me-card">
+    {% if me.photo %}<img class="avatar" id="me-photo" src="/photo/{{ me.id }}.jpg?v={{ me.photo }}" alt="">{% else %}<span class="avatar" id="me-photo">{{ me.name[:1] }}</span>{% endif %}
+    <div><b>{{ me.name }}</b>{% if me.role in ('disciple', 'subleader', 'leader', 'pastor') %}<span class="me-role">{{ ROLE_INFO[me.role].label }}</span>{% endif %}</div>
+  </div>
+  <nav class="dnav" id="nav">
+    <p class="nav-label">{{ c('dash.nav.journey') }}</p>
+    <a href="#home">{{ ic('home') }}{{ c('dash.nav.home') }}</a>
+    <a href="#pathway">{{ ic('path') }}My {{ NAMES.pathway }}</a>
+    {% if me.role in ('disciple', 'subleader', 'leader') %}<a href="#growth">{{ ic('sprout') }}{{ c('dash.nav.growth') }}</a>{% endif %}
+    {% if me.role == 'subleader' %}<a href="#my-people">{{ ic('users') }}{{ c('dash.nav.mypeople') }}</a>{% endif %}
+    <a href="/heart">{{ ic('flame') }}{{ NAMES.heart }}</a>
+    <a href="#library">{{ ic('book') }}{{ c('dash.nav.library') }}<span class="count soon">Soon</span></a>
+    <a href="#programs">{{ ic('calendar') }}{{ c('dash.nav.programs') }}<span class="count live-dot" id="live-count" hidden>LIVE</span></a>
+    {% if can_schedule %}<a href="#schedule">{{ ic('clock') }}{{ c('dash.nav.schedule') }}<span class="count bad-count" id="overdue-count" hidden></span></a>{% endif %}
+    <a href="#profile">{{ ic('user') }}{{ c('dash.nav.profile') }}</a>
+    {% if me.role in ('leader', 'pastor') %}
+    <p class="nav-label">{{ c('dash.nav.pastoral') if me.role == 'pastor' or me.is_master else c('dash.nav.lead') }}</p>
+    <a href="#overview">{{ ic('chart') }}{{ c('dash.nav.overview') }}</a>
+    <a href="#signups">{{ ic('plus') }}{{ c('dash.nav.signups') }}<span class="count" id="signup-count" hidden></span></a>
+    <a href="#people">{{ ic('users') }}{{ c('dash.nav.people') }}</a>
+    {% if follow_on and (me.role == 'leader' or me.is_master) %}<a href="#visits">{{ ic('handshake') }}Visits<span class="count bad-count" id="visit-count" hidden></span></a>{% endif %}
+    <a href="#teams">{{ ic('crown') }}{{ c('dash.nav.teams') if me.role == 'pastor' or me.is_master else c('dash.nav.myteam') }}</a>
+    <a href="#team-growth">{{ ic('flame') }}{{ c('dash.nav.teamgrowth') }}</a>
+    <a href="#verify">{{ ic('shield') }}{{ c('dash.nav.verify') }}<span class="count" id="verify-count" hidden></span></a>
+    <a href="#care">{{ ic('heart') }}{{ c('dash.nav.care') }}<span class="count" id="care-count" hidden></span></a>
+    {% if can_edit_copy %}
+    <a href="#names">{{ ic('path') }}Names &amp; wording</a>
+    <a href="#text">{{ ic('edit') }}Website text</a>
+    {% endif %}
+    {% endif %}
+    {% if me.role == 'pastor' or me.is_master %}
+    <a href="#leaders">{{ ic('crown') }}{{ c('dash.nav.leaders') }}</a>
+    <a href="#settings">{{ ic('settings') }}{{ c('dash.nav.settings') }}</a>
+    <a href="#outbox">{{ ic('mail') }}{{ c('dash.nav.outbox') }}</a>
+    {% endif %}
+    {% if is_master and can_edit_copy %}
+    <a href="#finish-editing" id="finish-editing">{{ ic('check') }}Editing finished</a>
+    {% endif %}
+  </nav>
+  <div class="side-foot">
+    {{ social_row(social_links, ct('social.title')) }}
+    <button class="btn btn-gold btn-sm btn-block" id="install" hidden>{{ ic('plus') }}Install the app</button>
+    <a class="btn btn-ghost btn-sm btn-block" href="/">{{ ic('arrow') }}{{ c('dash.nav.website') }}</a>
+    <form method="post" action="/signout"><button class="btn btn-ghost btn-sm btn-block">{{ ic('login') }}{{ c('dash.nav.signout') }}</button></form>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="dmain">
+  <header class="dtop">
+    <button class="icon-btn menu-btn" id="menu" aria-label="Open the menu">{{ ic('menu') }}</button>
+    <div class="crumbs" id="title">Home</div>
+    <div class="top-actions">
+      <span class="session-pill" id="session-pill"></span>
+      <button class="icon-btn" id="theme" aria-label="Dark mode" title="Dark mode">{{ ic('moon') }}</button>
+      <button class="icon-btn bell" id="bell" aria-label="Notifications">{{ ic('bell') }}<span class="dot" id="bell-dot" hidden></span></button>
+    </div>
+  </header>
+  <div class="live-bar" id="live-bar" hidden></div>
+  <main id="view" class="view" tabindex="-1"><div class="loading"><span></span><span></span><span></span></div></main>
+</div>
+
+<div class="panel" id="notes" hidden>
+  <div class="panel-head"><b>Notifications</b><button class="icon-btn" data-close>{{ ic('x') }}</button></div>
+  <div class="notes-bar">
+    <div class="tabs" id="notes-tabs"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button></div>
+    <button class="link-btn" id="notes-read">{{ ic('check') }}Mark all as read</button>
+  </div>
+  <div class="panel-body" id="notes-body"></div>
+</div>
+<div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><button class="icon-btn modal-x" data-close aria-label="Close">{{ ic('x') }}</button><div id="modal-body"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.ME = {{ {"id": me.id, "role": me.role, "name": me.name, "is_master": me.is_master, "can_schedule": can_schedule, "follow": follow_on, "media": me.media == 1}|tojson }};
+window.WORDS = {{ words|tojson }}; window.CAN_EDIT = {{ can_edit_copy|tojson }};</script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% include "_copy_editor.html" %}
+</body>
+</html>

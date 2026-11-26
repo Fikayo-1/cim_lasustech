@@ -1,0 +1,35 @@
+{% from "_partials.html" import head, mark, icons, ic %}
+<!doctype html>
+<html lang="en">
+<head>
+  {{ head(ct('covenant.title') ~ " · CIM Lasustech") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth">
+{{ icons() }}
+<div class="auth-art" style="background-image:url({{ url_for('static', filename='img/slide-2.jpg') }})">
+  <a class="brand" href="/">{{ mark(36) }}<span><b>CIM Lasustech</b><small>Campus Invasion Movement</small></span></a>
+  <div class="art-copy"><h1>{{ c('covenant.art') }}</h1></div>
+</div>
+<main class="auth-main">
+  <div class="auth-card">
+    <a class="brand mobile-brand" href="/">{{ mark(32) }}<b>CIM Lasustech</b></a>
+    <h2>{{ c('covenant.title') }}</h2>
+    <p class="sub">For <b>{{ cov.name }}</b> · {{ cov.email }}</p>
+    <div class="covenant"><p>{{ c('covenant.text') }}</p></div>
+    {% if done %}
+    <div class="ok-box">{{ ic('check') }} You accepted the covenant{% if cov.accepted_at %} on {{ cov.accepted_at[:10] }}{% endif %}. Your mentor will verify it, and you'll be notified.</div>
+    <p class="switch"><a href="/app#pathway">Back to my {{ NAMES.pathway }}</a></p>
+    {% else %}
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="form">
+      <label class="checkline"><input type="checkbox" name="agree" value="1"> {{ c('covenant.agree') }}</label>
+      <label>Sign with your full name<input name="signature" required placeholder="{{ cov.name }}" autocomplete="off"></label>
+      <button class="btn btn-primary btn-lg btn-block">{{ c('covenant.button') }} {{ ic('check') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</main>
+{% include "_copy_editor.html" %}
+</body>
+</html>

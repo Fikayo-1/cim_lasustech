@@ -1,0 +1,263 @@
+{% from "_partials.html" import head, mark, icons, ic, social_row %}
+<!doctype html>
+<html lang="en">
+<head>
+  {{ head("CIM Lasustech · Campus Invasion Movement") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+{{ icons() }}
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Left sidebar (a drawer on phones) -->
+<aside class="side" id="side" aria-label="Main">
+  <a class="brand" href="#top">{{ mark(36) }}<span><b>CIM Lasustech</b><small>Campus Invasion Movement</small></span></a>
+  <nav class="side-nav">
+    <a href="#top" data-spy="top">{{ ic('home') }}Home</a>
+    <a href="#about" data-spy="about">{{ ic('info') }}{{ c('nav.about') }}</a>
+    <a href="#leaders" data-spy="leaders">{{ ic('users') }}{{ c('nav.leaders') }}</a>
+    <a href="#rhythms" data-spy="rhythms">{{ ic('flame') }}{{ c('nav.rhythms') }}</a>
+    <a href="#stories" data-spy="stories">{{ ic('quote') }}{{ c('nav.stories') }}</a>
+    <a href="#growth" data-spy="growth">{{ ic('sprout') }}{{ c('nav.growth') }}</a>
+    <a href="#heart" data-spy="heart">{{ ic('heart') }}{{ NAMES.heart }}</a>
+    <a href="#faq" data-spy="faq">{{ ic('help') }}{{ c('nav.faq') }}</a>
+  </nav>
+  {{ social_row(social_links, ct('social.title')) }}
+  <div class="side-cta">
+    <a class="btn btn-gold btn-block" href="/join">{{ c('cta.join') }} {{ ic('arrow') }}</a>
+    {% if me %}
+    <a class="btn btn-ghost btn-block" href="/app">{{ ic('user') }}Open my dashboard</a>
+    {% else %}
+    <a class="btn btn-ghost btn-block" href="/signin">{{ ic('login') }}{{ c('cta.signin') }}</a>
+    {% endif %}
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">{{ mark(30) }}<b>CIM Lasustech</b></a>
+  <div class="topbar-actions">
+    {% if me %}<a class="top-signin" href="/app">{{ ic('user') }}Dashboard</a>
+    {% else %}<a class="top-signin" href="/signin">{{ ic('login') }}{{ ct('cta.signin') }}</a>{% endif %}
+    <button class="icon-btn" id="menu" aria-label="Open the menu" aria-controls="side" aria-expanded="false">{{ ic('menu') }}</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      {% if live %}
+      <a class="announce live reveal" href="{{ live.link or '/app#programs' }}"><span class="pulse"></span><b>Live now:</b> {{ live.title }}{% if live.location %} · {{ live.location }}{% endif %} {{ ic('arrow') }}</a>
+      {% elif upcoming %}
+      <a class="announce reveal" href="/app#programs">{{ ic('calendar') }}<b>Next:</b> {{ upcoming.title }}, {{ when }}{% if upcoming.location %} · {{ upcoming.location }}{% endif %}</a>
+      {% endif %}
+      <h1 class="reveal">{{ c('hero.title') }}</h1>
+      <div class="hero-ctas reveal">
+        <a class="btn btn-gold btn-lg" href="/join">{{ c('cta.join') }} {{ ic('arrow') }}</a>
+        <a class="btn btn-ghost btn-lg on-dark" href="#about">{{ c('hero.cta2') }}</a>
+      </div>
+      {% if me %}<p class="have-account reveal"><a href="/app">Open my dashboard {{ ic('arrow') }}</a></p>
+      {% else %}<p class="have-account reveal">{{ c('hero.have') }} <a href="/signin">{{ c('cta.signin') }}</a></p>{% endif %}
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('about.kicker') }}</p>
+      <p class="rush reveal">{{ c('about.rush') }}</p>
+      <h2 class="reveal">{{ c('about.title') }}</h2>
+      <p class="answer reveal">{{ c('about.answer') }}</p>
+      <div class="about-who">
+        <h3 class="reveal">{{ c('about.who') }}</h3>
+        <p class="reveal">{{ c('about.p1') }}</p>
+        <p class="reveal">{{ c('about.p2') }}</p>
+      </div>
+      <div class="pillars">
+        {% for i in [1, 2, 3] %}
+        <div class="pillar reveal"><span>0{{ i }}</span><b>{{ c('about.pillar%d.title' % i) }}</b><p>{{ c('about.pillar%d.text' % i) }}</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERS -->
+  <section class="leaders" id="leaders">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('leaders.kicker') }}</p>
+      <h2 class="reveal">{{ c('leaders.title') }}</h2>
+      <p class="section-lede reveal">{{ c('leaders.lede') }}</p>
+      {% set spots = [('slide-3', '55% 30%'), ('slide-3', '38% 8%'), ('slide-3', '18% 22%'), ('slide-2', '40% 22%'), ('slide-3', '82% 32%'),
+                      ('slide-2', '62% 25%'), ('slide-2', '85% 45%'), ('slide-1', '50% 50%'), ('slide-2', '20% 45%')] %}
+      <div class="leader-grid">
+        {% for l in leaders %}
+        {% set s = spots[loop.index0 % spots|length] %}
+        <article class="leader {{ 'featured' if loop.index0 < 2 else '' }} reveal" tabindex="0">
+          {% if l.photo %}<div class="leader-photo own" style="background-image:url(/photo/{{ l.id }}.jpg?v={{ l.photo }})"></div>
+          {% else %}<div class="leader-photo" style="background-image:url({{ url_for('static', filename='img/' ~ s[0] ~ '.jpg') }});background-position:{{ s[1] }}"></div>{% endif %}
+          <div class="leader-glow"></div>
+          <div class="leader-info">
+            <span class="leader-role">{{ l.title }}</span>
+            <h3>{{ l.name }}</h3>
+            <p>{{ l.position }}</p>
+            <p class="leader-more">{{ l.department }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="note">{{ c('leaders.note') }}</p>
+    </div>
+  </section>
+
+  <!-- YOUR FIRST STEP -->
+  <section class="first-step">
+    <div class="wrap">
+      <div class="first-card reveal">
+        <h2>{{ c('pathway.cta.title') }}</h2>
+        <p>{{ c('pathway.cta.text') }}</p>
+        <div class="for-you">
+          <b>{{ c('first.for.title') }}</b>
+          <ul>{% for i in range(1, 7) if ct('first.for%d' % i) %}<li>{{ ic('check') }}<span>{{ c('first.for%d' % i) }}</span></li>{% endfor %}</ul>
+        </div>
+        <a class="btn btn-gold btn-lg" href="/join">{{ c('pathway.cta.button') }} {{ ic('arrow') }}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RHYTHMS: expanding cards -->
+  <section class="rhythms" id="rhythms">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('rhythms.kicker') }}</p>
+      <h2 class="reveal">{{ c('rhythms.title') }}</h2>
+      <p class="section-lede reveal">{{ c('rhythms.lede') }}</p>
+      <div class="accordion reveal" id="accordion">
+        {% set rh = [('flame', 'img/slide-3.jpg', '50% 30%'), ('book', 'img/slide-1.jpg', '30% 40%'), ('handshake', 'img/slide-2.jpg', '45% 40%'),
+                     ('headphones', 'img/slide-1.jpg', '70% 45%'), ('bolt', 'img/slide-3.jpg', '80% 40%')] %}
+        {% for icon, img, pos in rh %}
+        <article class="acc-card {{ 'open' if loop.first else '' }}" tabindex="0">
+          <img src="{{ url_for('static', filename=img) }}" alt="" loading="lazy" style="object-position:{{ pos }}">
+          <div class="acc-shade"></div>
+          <div class="acc-body">
+            <span class="acc-icon">{{ ic(icon) }}</span>
+            <span class="acc-num">0{{ loop.index }}</span>
+            <h3>{{ c('rhythm.%d.title' % loop.index) }}</h3>
+            <p>{{ c('rhythm.%d.text' % loop.index) }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- STORIES -->
+  <section class="stories" id="stories">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('stories.kicker') }}</p>
+      <h2 class="reveal">{{ c('stories.title') }}</h2>
+      <ul class="voices">
+        {% for i in range(1, 7) if ct('story.%d.quote' % i) %}
+        <li class="reveal"><figure class="voice">
+          <span class="voice-face" aria-hidden="true">{{ ct('story.%d.name' % i)[:1] }}</span>
+          <blockquote>{{ c('story.%d.quote' % i) }}</blockquote>
+          <figcaption><b>{{ c('story.%d.name' % i) }}</b><span>{{ c('story.%d.detail' % i) }}</span></figcaption></figure></li>
+        {% endfor %}
+      </ul>
+      <p class="note">{{ c('stories.note') }}</p>
+    </div>
+  </section>
+
+  <!-- WHAT HAPPENS AFTER YOU SIGN UP -->
+  <section class="start" id="start">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('start.kicker') }}</p>
+      <h2 class="reveal">{{ c('start.title') }}</h2>
+      <ol class="start-steps">
+        {% for i in range(1, 6) if ct('start.%d.title' % i) %}
+        <li class="reveal"><span class="start-n">{{ loop.index }}</span><div><b>{{ c('start.%d.title' % i) }}</b><p>{{ c('start.%d.text' % i) }}</p></div></li>
+        {% endfor %}
+      </ol>
+      <a class="btn btn-primary btn-lg reveal" href="/join">{{ c('start.button') }} {{ ic('arrow') }}</a>
+    </div>
+  </section>
+
+  <!-- GROWTH PLAN -->
+  <section class="growth" id="growth">
+    <div class="wrap">
+      <p class="kicker reveal">{{ c('growth.kicker') }}</p>
+      <h2 class="reveal">{{ c('growth.title') }}</h2>
+      <p class="section-lede reveal">{{ c('growth.lede') }}</p>
+      <div class="growth-grid">
+        {% set gicons = {'prayer': 'flame', 'bible': 'book', 'podcast': 'mic', 'pauline': 'headphones', 'empowerment': 'bolt'} %}
+        {% for a in activities %}
+        <div class="g-card reveal">
+          <div class="ring" style="--p: {{ [92, 75, 60, 84, 100][loop.index0] }}">
+            <span>{{ ic(gicons[a.key]) }}</span>
+          </div>
+          <h3>{{ c('act.%s.label' % a.key) }}</h3>
+          <p><b>{{ a.target|int if a.target == a.target|int else a.target }} {{ a.unit }}</b> a week</p>
+          <small>{{ c('act.%s.hint' % a.key) }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW'S YOUR HEART? -->
+  <section class="heart" id="heart">
+    <div class="wrap heart-inner">
+      <div>
+        <p class="kicker reveal">{{ NAMES.heart }}</p>
+        <h2 class="reveal"><span class="serif" id="heart-q" data-questions='{{ feelings|map(attribute="question")|list|tojson }}'>{{ feelings[0].question }}</span></h2>
+        <p class="section-lede reveal">{{ c('heart.lede') }}</p>
+      </div>
+      <a class="btn btn-gold btn-lg reveal" href="/heart">{{ c('heart.button') }} {{ ic('arrow') }}</a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="kicker reveal">{{ c('faq.kicker') }}</p>
+        <h2 class="reveal">{{ c('faq.title') }}</h2>
+        <p class="section-lede reveal">{{ c('faq.lede') }}</p>
+      </div>
+      <div class="faq-list">
+        {% for i in range(1, 11) if ct('faq.%d.q' % i) %}
+        <details class="reveal"{% if loop.first %} open{% endif %}><summary>{{ c('faq.%d.q' % i) }}<span class="plus"></span></summary><p>{{ c('faq.%d.a' % i) }}</p></details>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final">
+    <div class="final-bg" style="background-image:url({{ url_for('static', filename='img/slide-1.jpg') }})"></div>
+    <div class="wrap final-inner">
+      <h2 class="reveal">{{ c('final.title') }}</h2>
+      <p class="reveal">{{ c('final.text') }}</p>
+      <div class="hero-ctas reveal">
+        <a class="btn btn-gold btn-lg" href="/join">{{ c('cta.join') }} {{ ic('arrow') }}</a>
+        <a class="btn btn-ghost btn-lg on-dark" href="/signin">{{ c('cta.signin') }}</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <a class="brand" href="#top">{{ mark(30) }}<span><b>CIM Lasustech</b><small>Campus Invasion Movement</small></span></a>
+      <p>{{ c('footer.line') }}</p>
+      {{ social_row(social_links, ct('social.title')) }}
+      <p class="muted">© {{ 2026 }} CIM Lasustech</p>
+    </div>
+  </footer>
+</main>
+
+<!-- Phones: the call to action is always one tap away -->
+<div class="mobile-cta"><a class="btn btn-gold btn-block" href="/join">{{ c('cta.join') }} {{ ic('arrow') }}</a></div>
+
+<script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
+{% include "_copy_editor.html" %}
+</body>
+</html>

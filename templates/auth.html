@@ -1,0 +1,88 @@
+{% from "_partials.html" import head, mark, icons, ic %}
+<!doctype html>
+<html lang="en">
+<head>
+  {{ head(("Sign in" if mode == "signin" else "Sign up") ~ " · CIM Lasustech") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth">
+{{ icons() }}
+<div class="auth-art" style="background-image:url({{ url_for('static', filename='img/slide-' ~ ('3' if mode == 'signin' else '1') ~ '.jpg') }})">
+  <a class="brand" href="/">{{ mark(36) }}<span><b>CIM Lasustech</b><small>Campus Invasion Movement</small></span></a>
+  <div class="art-copy">
+    {% if mode == "signin" %}
+    <h1>{{ c('signin.art.title') }}</h1>
+    <p>{{ c('signin.art.text') }}</p>
+    {% else %}
+    <h1>{{ c('join.art.title') }}</h1>
+    <ul class="perks">
+      <li>{{ ic('check') }}{{ c('join.perk1') }}</li>
+      <li>{{ ic('check') }}{{ c('join.perk2') }}</li>
+      <li>{{ ic('check') }}{{ c('join.perk3') }}</li>
+    </ul>
+    {% endif %}
+  </div>
+</div>
+
+<main class="auth-main">
+  <div class="auth-card">
+    <a class="brand mobile-brand" href="/">{{ mark(32) }}<b>CIM Lasustech</b></a>
+    {% if mode == "signin" %}
+    <h2>{{ c('signin.title') }}</h2>
+    <p class="sub">{{ c('signin.sub') }}</p>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="form">
+      <label>Email<input type="email" name="email" required autocomplete="email" value="{{ request.form.email or '' }}"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-lg btn-block">{{ c('cta.signin') }} {{ ic('arrow') }}</button>
+    </form>
+    <p class="switch">New here? <a href="/join">{{ c('cta.join') }}</a></p>
+    {% if dev %}<p class="dev-note">Development mode: the demo accounts are listed in README.md.</p>{% endif %}
+    {% else %}
+    <h2>{{ c('join.title') }}</h2>
+    <p class="sub">{{ c('join.sub') }}</p>
+    <p class="switch switch-top">{{ c('hero.have') }} <a href="/signin">{{ c('cta.signin') }}</a></p>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="form" id="join">
+      <fieldset>
+        <legend>About you</legend>
+        <label>Full name<input name="name" required autocomplete="name" value="{{ request.form.name or '' }}" placeholder="First and last name"></label>
+        <div class="row">
+          <label>Email<input type="email" name="email" required autocomplete="email" value="{{ request.form.email or '' }}"></label>
+          <label>Phone (WhatsApp)<input type="tel" name="phone" autocomplete="tel" inputmode="tel" value="{{ request.form.phone or '' }}" placeholder="080…"></label>
+        </div>
+        <div class="row">
+          <label>Gender<select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option></select></label>
+          <label>Level<select name="level">{% for l in ['100', '200', '300', '400', '500'] %}<option>{{ l }}</option>{% endfor %}</select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Your school details</legend>
+        <label>Department
+          <select name="department" required>
+            <option value="">Choose your department</option>
+            {% for c in colleges %}<optgroup label="{{ c.name }}">{% for d in c.departments %}<option {{ 'selected' if request.form.department == d else '' }}>{{ d }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select>
+          <small>We match you with a leader from your department.</small>
+        </label>
+        {% set y = session_now[:4]|int %}
+        <div class="row">
+          <label>Session you joined school
+            <select name="session_joined">{% for k in range(0, 6) %}{% set s = (y - k)|string ~ '/' ~ (y - k + 1)|string %}<option>{{ s }}</option>{% endfor %}</select></label>
+          <label>Expected graduation
+            <select name="grad_session">{% for k in range(0, 7) %}{% set s = (y + k)|string ~ '/' ~ (y + k + 1)|string %}<option {{ 'selected' if k == 3 else '' }}>{{ s }}</option>{% endfor %}</select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Security</legend>
+        <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      </fieldset>
+      <button class="btn btn-primary btn-lg btn-block">{{ c('join.button') }} {{ ic('arrow') }}</button>
+    </form>
+    <p class="switch">Already have an account? <a href="/signin">Sign in</a></p>
+    {% endif %}
+  </div>
+</main>
+{% include "_copy_editor.html" %}
+</body>
+</html>

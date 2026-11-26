@@ -1,0 +1,72 @@
+[
+ {
+  "name": "College of Engineering and Technology",
+  "departments": [
+   "Agricultural and Biosystems Engineering",
+   "Chemical Engineering",
+   "Civil and Construction Engineering",
+   "Computer Engineering",
+   "Electrical & Electronics Engineering",
+   "Food Science and Technology",
+   "Mechanical Engineering",
+   "Mechatronics Engineering"
+  ]
+ },
+ {
+  "name": "College of Environmental Design & Technology",
+  "departments": [
+   "Architecture",
+   "Arts and Industrial Design",
+   "Building Technology",
+   "Estate Management and Valuation",
+   "Quantity Surveying",
+   "Urban & Regional Planning"
+  ]
+ },
+ {
+  "name": "College of Basic Sciences",
+  "departments": [
+   "Botany",
+   "Chemistry",
+   "Computing and Information Technology",
+   "Hospitality and Tourism Management",
+   "Industrial Chemistry",
+   "Industrial Mathematics",
+   "Mathematics",
+   "Microbiology",
+   "Physics with Electronics",
+   "Statistics",
+   "Zoology",
+   "Cyber Security",
+   "Software Engineering"
+  ]
+ },
+ {
+  "name": "College of Applied Social Sciences",
+  "departments": [
+   "Accounting",
+   "Actuarial Science",
+   "Banking and Finance",
+   "Business Administration",
+   "Economics",
+   "Insurance",
+   "Marketing",
+   "Mass Communication",
+   "Office & Information Technology",
+   "Broadcasting",
+   "Journalism and Media Studies",
+   "Public Relations"
+  ]
+ },
+ {
+  "name": "College of Agriculture",
+  "departments": [
+   "Agricultural Economics & Farm Management",
+   "Agricultural Extension & Rural Development",
+   "Aquaculture and Fisheries Management",
+   "Animal Production",
+   "Crop Science",
+   "Horticulture and Landscape Management"
+  ]
+ }
+]

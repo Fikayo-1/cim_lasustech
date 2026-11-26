@@ -1,0 +1,95 @@
+{# Edit text: leaders and pastors click any text on the page and change it. Included at the end of the pages and the dashboard.
+   The master also gets "Editing finished", which removes every Edit text button for everyone at once. #}
+{% if can_edit_copy %}
+<style>
+  .ce-bar { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: calc(100vw - 32px); font-family: var(--font); }
+  .ce-grip { width: 34px; height: 44px; border: 0; border-radius: 999px; cursor: grab; touch-action: none; color: var(--maroon-950);
+    background: var(--gold-300); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .55); font: 800 16px/1 var(--font); letter-spacing: -2px; }
+  .ce-grip:active { cursor: grabbing; }
+  .ce-bar.moved { left: var(--ce-x); top: var(--ce-y); bottom: auto; }
+  .ce-toggle { border: 0; cursor: pointer; font-weight: 800; font-size: 14px; padding: 12px 18px; border-radius: 999px; color: var(--maroon-950);
+    background: var(--gold-400); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .55); }
+  .ce-hint { display: none; font-size: 13px; color: #fff; background: rgba(29, 20, 22, .92); padding: 9px 13px; border-radius: 12px; max-width: 520px; }
+  .copy-editing .ce-hint { display: block; }
+  .copy-editing .ce-toggle { background: #fff; }
+  .copy-editing [data-copy] { outline: 1.5px dashed rgba(212, 162, 76, .9); outline-offset: 3px; border-radius: 4px; cursor: text; }
+  .copy-editing [data-copy]:hover { background: rgba(212, 162, 76, .18); }
+  [data-copy][contenteditable] { outline: 2.5px solid var(--gold-500) !important; background: rgba(212, 162, 76, .14); white-space: pre-wrap; }
+  .ce-toast { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 91; background: #1d1416; color: #fff; padding: 10px 14px;
+    border-radius: 12px; font: 600 14px var(--font); opacity: 0; transform: translateY(10px); transition: .3s; pointer-events: none; }
+  .ce-toast.on { opacity: 1; transform: none; }
+  @media (max-width: 960px) { .copy-editing .mobile-cta { display: none; } }
+</style>
+<div class="ce-bar"><button class="ce-grip" id="ce-grip" aria-label="Drag to move the Edit text button" title="Drag to move">⋮⋮</button><button class="ce-toggle" id="ce-toggle" aria-pressed="false">✎ Edit text</button>
+
+  <span class="ce-hint">Click any outlined text to change it, then click away to save. Write <b>*word*</b> for the accent font and <b>**word**</b> for bold. Leave it empty to go back to the original.</span></div>
+<div class="ce-toast" id="ce-toast" role="status"></div>
+<script>
+(() => {
+  const body = document.body, btn = document.getElementById("ce-toggle"), toastEl = document.getElementById("ce-toast");
+  let on = false, toastT;
+  const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 2200); };
+  const set = (v) => { on = v; body.classList.toggle("copy-editing", v); btn.setAttribute("aria-pressed", v); btn.textContent = v ? "✓ Done editing" : "✎ Edit text";
+    try { sessionStorage.setItem("ce", v ? "1" : ""); } catch (e) {} };
+  btn.onclick = () => set(!on);
+  // Drag the grip to move the bar out of the way; it stays where you leave it (on this device).
+  const bar = document.querySelector(".ce-bar"), grip = document.getElementById("ce-grip");
+  const place = (x, y) => {
+    x = Math.max(8, Math.min(innerWidth - bar.offsetWidth - 8, x)); y = Math.max(8, Math.min(innerHeight - bar.offsetHeight - 8, y));
+    bar.style.setProperty("--ce-x", x + "px"); bar.style.setProperty("--ce-y", y + "px"); bar.classList.add("moved");
+    return [x, y];
+  };
+  try { const p = JSON.parse(localStorage.getItem("ce-pos") || "null"); if (p) place(p[0], p[1]); } catch (e) {}
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const r = bar.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    let last = [r.left, r.top];
+    const move = (ev) => { last = place(ev.clientX - dx, ev.clientY - dy); };
+    const up = () => { grip.removeEventListener("pointermove", move); try { localStorage.setItem("ce-pos", JSON.stringify(last)); } catch (err) {} };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up, { once: true });
+    grip.addEventListener("pointercancel", up, { once: true });
+  });
+  addEventListener("resize", () => { if (bar.classList.contains("moved")) place(bar.offsetLeft, bar.offsetTop); });
+  try { if (sessionStorage.getItem("ce")) set(true); } catch (e) {}
+
+  async function save(el) {
+    // textContent, not innerText: innerText would save text the design shows in capitals as capitals.
+    const typed = el.contentEditable === "plaintext-only" ? el.textContent : el.innerText;
+    const key = el.dataset.copy, value = typed.replace(/\n{3,}/g, "\n\n").trim();
+    el.removeAttribute("contenteditable");
+    if (value === el.dataset.raw) { el.innerHTML = el._html; return; }
+    try {
+      const r = await fetch("/api/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ changes: { [key]: value } }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Couldn't save.");
+      const item = j.items[key];
+      document.querySelectorAll(`[data-copy="${CSS.escape(key)}"]`).forEach((x) => { x.innerHTML = item.html; x.dataset.raw = item.raw; });
+      document.dispatchEvent(new CustomEvent("copy-saved", { detail: { key, raw: item.raw, html: item.html } }));   // the dashboard keeps its copy current
+      toast(value ? "Saved" : "Back to the original");
+    } catch (e) { el.innerHTML = el._html; toast(e.message); }
+  }
+  // While editing, a click on text edits it instead of following a link or opening a card.
+  document.addEventListener("click", (e) => {
+    if (!on) return;
+    const el = e.target.closest("[data-copy]");
+    if (!el || el.isContentEditable) return;
+    e.preventDefault(); e.stopPropagation();
+    el._html = el.innerHTML;
+    el.textContent = el.dataset.raw;
+    try { el.contentEditable = "plaintext-only"; } catch (err) { el.contentEditable = "true"; }
+    if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
+    el.focus();
+    const range = document.createRange(); range.selectNodeContents(el); range.collapse(false);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    el.addEventListener("blur", () => save(el), { once: true });
+    el.addEventListener("keydown", function k(ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); el.dataset.cancel = "1"; el.textContent = el.dataset.raw; el.blur(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); el.blur(); }
+      if (ev.key === " " || ev.key === "Enter") ev.stopPropagation();   // don't toggle a question or a card while typing
+    });
+  }, true);
+})();
+</script>
+{% endif %}

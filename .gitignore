@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+data/cim.db
+data/.secret_key
+data/vapid.key
+deploy/
+cim.env
+.claude
+envfile.py

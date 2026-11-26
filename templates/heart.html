@@ -1,0 +1,107 @@
+{% from "_partials.html" import head, mark, icons, ic %}
+<!doctype html>
+<html lang="en">
+<head>
+  {{ head(NAMES.heart ~ " · CIM Lasustech", "Feeling down, anxious, alone or far from God? Pick what you're feeling and watch a video for exactly that.") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/heart.css') }}">
+</head>
+<body class="heart-page">
+{{ icons() }}
+<header class="h-top">
+  <a class="brand" href="/">{{ mark(32) }}<b>CIM Lasustech</b></a>
+  <a class="btn btn-ghost btn-sm on-dark" href="{{ '/app' if me else '/' }}">← {{ 'My dashboard' if me else 'Home' }}</a>
+</header>
+
+<main>
+  <section class="h-hero">
+    <p class="h-kicker">{{ NAMES.heart }}</p>
+    <h1><span id="q">{{ feelings[0].question }}</span></h1>
+    <p class="h-lede">{{ c('heartpage.lede') }}</p>
+  </section>
+
+  <section class="moods" aria-label="How are you feeling?">
+    {% for f in feelings %}
+    <button class="mood" data-key="{{ f.key }}" style="--i: {{ loop.index0 }}" aria-controls="watch" aria-pressed="false">
+      <span class="mood-q">{{ c('feel.%s.question' % f.key) }}</span>
+      <span class="mood-line">{{ c('feel.%s.line' % f.key) }}</span>
+      <span class="mood-meta">{{ ic('play') }}{% if f.videos %}{{ f.videos|length }} video{{ '' if f.videos|length == 1 else 's' }}{% else %}Videos coming soon{% endif %}</span>
+    </button>
+    {% endfor %}
+  </section>
+
+  <section class="watch" id="watch" hidden>
+    {% for f in feelings %}
+    <div class="watch-set" data-for="{{ f.key }}" hidden>
+      <div class="watch-head">
+        <div><p class="h-kicker">{{ f.label }}</p><h2>{{ c('feel.%s.question' % f.key) }}</h2></div>
+        <button class="btn btn-ghost btn-sm on-dark" data-back>{{ ic('x') }}Something else</button>
+      </div>
+      {% if f.videos %}
+      <div class="vgrid">
+        {% for v in f.videos %}
+        <figure class="vcard">
+          <button class="vfacade" data-yt="{{ v.youtube }}" aria-label="Play {{ v.title }}">
+            <img src="https://i.ytimg.com/vi/{{ v.youtube }}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+            <span class="vplay">{{ ic('play') }}</span>
+          </button>
+          <figcaption>{{ v.title }}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="soon">{{ ic('play') }}<b>{{ c('heartpage.soon.title') }}</b><span>{{ c('heartpage.soon.text') }}</span></div>
+      {% endif %}
+      <div class="talk">
+        <div><b>{{ c('heartpage.talk.title') }}</b>
+          <span>{% if me and leader %}We'll let {{ leader.name }}, your mentor, know today. Only they and the pastors see it.{% elif me %}We'll let a pastor know today.{% else %}Create a free account and a mentor from your department will reach out.{% endif %}</span></div>
+        {% if me %}<button class="btn btn-gold" data-talk="{{ f.key }}">{{ ic('handshake') }}{{ c('heartpage.talk.button') }}</button>
+        {% else %}<a class="btn btn-gold" href="/join">{{ ic('handshake') }}Get a mentor</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    <p class="care">{{ c('heartpage.care') }}</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const qs = {{ feelings|map(attribute='question')|list|tojson }};
+  const q = document.getElementById("q");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0;
+  if (!calm) setInterval(() => {
+    if (document.hidden) return;
+    q.classList.add("out");
+    setTimeout(() => { i = (i + 1) % qs.length; q.textContent = qs[i]; q.classList.remove("out"); }, 450);
+  }, 2600);
+
+  const watch = document.getElementById("watch");
+  const moods = [...document.querySelectorAll(".mood")];
+  const open = (key, scroll = true) => {
+    moods.forEach((m) => { const on = m.dataset.key === key; m.classList.toggle("on", on); m.setAttribute("aria-pressed", on); });
+    document.querySelectorAll(".watch-set").forEach((s) => s.hidden = s.dataset.for !== key);
+    watch.hidden = !key;
+    history.replaceState(null, "", key ? `?feel=${key}` : location.pathname);
+    if (key && scroll) watch.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  };
+  moods.forEach((m) => m.onclick = () => open(m.dataset.key));
+  document.querySelectorAll("[data-back]").forEach((b) => b.onclick = () => { open(""); scrollTo({ top: 0, behavior: "smooth" }); });
+  {% if pick %}open({{ pick|tojson }}, false); watch.scrollIntoView();{% endif %}
+
+  // A small picture first; the YouTube player loads only when tapped.
+  document.querySelectorAll(".vfacade").forEach((b) => b.onclick = () => {
+    b.outerHTML = `<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0"
+      title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  });
+
+  document.querySelectorAll("[data-talk]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    const r = await fetch("/api/heart/talk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feeling: b.dataset.talk }) });
+    b.innerHTML = r.ok ? "✓ We've let them know. Someone will reach out today." : "Couldn't send. Please try again.";
+    if (!r.ok) b.disabled = false;
+  });
+})();
+</script>
+{% include "_copy_editor.html" %}
+</body>
+</html>

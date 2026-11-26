@@ -1,0 +1,94 @@
+/* CIM Lasustech design tokens. Change the brand here: the two colours and the two fonts. */
+:root {
+  /* The phone's clock/notch and home-bar areas: the installed app draws under them, so top and bottom bars leave room. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+
+  /* Primary: maroon */
+  --maroon-950: #2a0610;
+  --maroon-900: #3b0a17;
+  --maroon-800: #520e22;
+  --maroon-700: #6b1329;
+  --maroon-600: #7a1630;
+  --maroon-500: #9a2340;
+  --maroon-400: #c23b59;
+  --maroon-100: #f6e3e7;
+  --maroon-50:  #fbf1f3;
+  /* Secondary: gold */
+  --gold-700: #8f6418;
+  --gold-600: #b5832a;
+  --gold-500: #d4a24c;
+  --gold-400: #e2b867;
+  --gold-300: #ecd39a;
+  --gold-100: #f8eed6;
+
+  --cream: #faf6f1;
+  --paper: #ffffff;
+  --ink: #1d1416;
+  --ink-2: #4b3d40;
+  --muted: #85767a;
+  --line: #ece3dc;
+  --line-2: #e0d4cb;
+
+  --good: #1f7a4d;   --good-bg: #e6f4ec;
+  --warn: #9a6408;   --warn-bg: #fbf0d9;
+  --bad:  #b3261e;   --bad-bg:  #fbe7e5;
+
+  --radius: 18px;
+  --shadow-sm: 0 1px 2px rgba(42, 6, 16, .06), 0 2px 8px rgba(42, 6, 16, .05);
+  --shadow: 0 10px 30px -12px rgba(42, 6, 16, .25);
+  --shadow-lg: 0 30px 60px -20px rgba(42, 6, 16, .45);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--cream); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; letter-spacing: -.02em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.serif { font-family: var(--font-display); font-weight: 400; font-style: italic; letter-spacing: -.01em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; text-decoration: none;
+  font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 999px; transition: transform .2s var(--ease), box-shadow .2s, background .2s;
+  white-space: nowrap; user-select: none; }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-primary { background: var(--maroon-600); color: #fff; box-shadow: 0 8px 20px -8px rgba(122, 22, 48, .7); }
+.btn-primary:hover { background: var(--maroon-700); }
+.btn-gold { background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--maroon-950);
+  box-shadow: 0 10px 28px -10px rgba(212, 162, 76, .9), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -10px rgba(212, 162, 76, 1), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-ghost:hover { background: rgba(127, 127, 127, .1); }
+.btn-soft { background: var(--maroon-50); color: var(--maroon-700); }
+.btn-soft:hover { background: var(--maroon-100); }
+.btn-lg { padding: 17px 28px; font-size: 16.5px; }
+.btn-sm { padding: 8px 14px; font-size: 13.5px; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--gold-500); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Social links (footer, sidebars) */
+.socials { display: grid; gap: 10px; }
+.socials-title { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.socials-icons { display: flex; gap: 10px; flex-wrap: wrap; }
+.soc { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; transition: transform .2s; }
+.soc:hover { transform: translateY(-2px); }
+.soc svg { width: 22px; height: 22px; }
+.soc-tiktok { background: #000; }
+.soc-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+.soc-whatsapp { background: #25D366; }
+.soc-email { background: var(--maroon-600); }

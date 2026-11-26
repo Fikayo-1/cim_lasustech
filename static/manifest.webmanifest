@@ -1,0 +1,24 @@
+{
+  "id": "/app",
+  "name": "CIM Lasustech",
+  "short_name": "CIM Lasustech",
+  "description": "Campus Invasion Movement at LASUSTECH: your discipleship journey, Growth Plan, programs and community.",
+  "start_url": "/app?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3b0a17",
+  "theme_color": "#3b0a17",
+  "lang": "en-NG",
+  "categories": ["lifestyle", "education", "social"],
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Programs", "url": "/app#programs", "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Growth Plan", "url": "/app#growth", "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "How's your heart?", "url": "/heart", "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
